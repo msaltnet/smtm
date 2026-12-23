@@ -94,6 +94,21 @@
 
 ---
 
+## 5-A. 언급 수·감정 지수 (`type='crowd_mentions'`)
+
+| 클래스 | `CODE` | 소스 엔드포인트 | 주요 필드 | 인증 |
+|--------|--------|----------------|-----------|------|
+| `AssetFeedDataProvider` | `AFD` | `https://api.assetfeed.com/api/v2/get_chart_data` (`kind=mentions`, `kind=index`, `days=7`) | market, date_time, mentions, sentiment_index(0~100), daily(일별 목록), source=`assetfeed.com` | `ASSETFEED_API_KEY` |
+| `UpbitAssetFeedDataProvider` | `UAF` | Upbit 캔들 + 위 항목 (Factory 등록, `virtual: true`에서 사용) | `primary_candle`, `crowd_mentions` | `ASSETFEED_API_KEY` |
+
+- 날짜는 UTC 기준이며, 최신 날짜는 오늘보다 늦을 수 있습니다. 도착한 날짜를 그대로 전달합니다.
+- `null`은 게시물이 너무 적어 판단할 수 없다는 뜻이며 0이 아닙니다.
+- 기본은 7일이며 `ASSETFEED_DAYS` 환경변수로 바꿀 수 있습니다. 키 거부와 요청 한도 초과는 로그에 알립니다.
+- 일별 데이터이므로 응답을 하루 동안 재사용합니다. 키가 없거나 요청이 실패하면 `[]`를 반환합니다.
+- 가격은 제공하지 않으며 매매 신호가 아닙니다. API 문서: https://assetfeed.com/market-data/api?utm_source=github&utm_medium=pr&utm_campaign=integrations&utm_content=smtm
+
+---
+
 ## 6. 가격 스냅샷 (`type='price_snapshot'`)
 
 | 클래스 | `CODE` | 소스 엔드포인트 | 주요 필드 | 인증 |

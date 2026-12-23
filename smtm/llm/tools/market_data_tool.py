@@ -27,6 +27,8 @@ class MarketDataTool(Tool):
         " - `reddit`: 서브레딧 게시물(title/summary/source/url/author/date_time)"
         " - `hackernews`: HN 스토리(title/url/points/num_comments/date_time)"
         " - `notice`: 거래소 공지(title/body/url/date_time)"
+        " - `crowd_mentions`: 최근 7일 일별 언급 수와 감정 지수(0~100, UTC 날짜,"
+        " 최신 날짜는 오늘보다 늦을 수 있음). null은 0이 아니라 게시물이 적어 판단 불가. 매매 신호가 아님"
     )
     input_schema = {
         "type": "object",

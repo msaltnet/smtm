@@ -46,6 +46,8 @@ from .data.upbit_news_data_provider import UpbitNewsDataProvider
 from .data.upbit_multi_news_data_provider import UpbitMultiNewsDataProvider
 from .data.upbit_social_data_provider import UpbitSocialDataProvider
 from .data.upbit_full_context_data_provider import UpbitFullContextDataProvider
+from .data.assetfeed_data_provider import AssetFeedDataProvider
+from .data.upbit_assetfeed_data_provider import UpbitAssetFeedDataProvider
 from .data.data_provider_factory import DataProviderFactory
 from .trader.upbit_trader import UpbitTrader
 from .trader.bithumb_trader import BithumbTrader

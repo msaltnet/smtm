@@ -7,6 +7,7 @@ from .upbit_news_data_provider import UpbitNewsDataProvider
 from .upbit_multi_news_data_provider import UpbitMultiNewsDataProvider
 from .upbit_social_data_provider import UpbitSocialDataProvider
 from .upbit_full_context_data_provider import UpbitFullContextDataProvider
+from .upbit_assetfeed_data_provider import UpbitAssetFeedDataProvider
 
 
 class DataProviderFactory:
@@ -25,6 +26,7 @@ class DataProviderFactory:
         UpbitMultiNewsDataProvider,
         UpbitSocialDataProvider,
         UpbitFullContextDataProvider,
+        UpbitAssetFeedDataProvider,
     ]
 
     @staticmethod
