@@ -169,10 +169,11 @@ The `exchange` profile setting selects both the market data source and the order
 | `UMN` | Upbit + Multi-source News (CoinDesk / CoinTelegraph / Decrypt / CryptoSlate) | Upbit | Candle + aggregated news from four sources |
 | `USC` | Upbit + Multi News + Reddit + Fear & Greed Index | Upbit | Full social/sentiment snapshot alongside candle |
 | `UFC` | Upbit + **all** public sources below (price / on-chain / funding / macro / notices / news / social / tech) | Upbit | Heaviest option — single "full context" feed per tick |
+| `UAF` | Upbit + AssetFeed daily mentions and sentiment | — | Use with `virtual: true`; needs `ASSETFEED_API_KEY` |
 
 Registered in `smtm/data/data_provider_factory.py` and `smtm/trader/trader_factory.py`.
 
-Building-block signal providers (use directly, not factory-registered). All use free public APIs with no key required:
+Building-block signal providers (use directly, not factory-registered). All use free public APIs with no key required, except `AssetFeedDataProvider`, which needs an API key:
 
 | Class | `CODE` | `type` emitted | Source |
 |-------|--------|----------------|--------|
@@ -203,8 +204,9 @@ Building-block signal providers (use directly, not factory-registered). All use 
 | `UpbitNoticeDataProvider` | `UPT` | `notice` | `api-manager.upbit.com/api/v1/notices` — Upbit announcements |
 | `ExchangeRateDataProvider` | `FXR` | `exchange_rate` | `open.er-api.com/v6/latest/USD` — USD → KRW/JPY/EUR/CNY |
 | `HackerNewsDataProvider` | `HNS` | `hackernews` | `hn.algolia.com/api/v1/search_by_date` — crypto stories |
+| `AssetFeedDataProvider` | `AFD` | `crowd_mentions` | `api.assetfeed.com/api/v2/get_chart_data` — daily mentions and Sentiment Index for the last 7 days ([API](https://assetfeed.com/market-data/api?utm_source=github&utm_medium=pr&utm_campaign=integrations&utm_content=smtm), key in `ASSETFEED_API_KEY`, optional `ASSETFEED_DAYS`) |
 
-`DataProvider.get_info()` may return a mixed list of typed dicts — numeric types such as `primary_candle`, `binance`, `price_snapshot`, `crypto_global`, `macro_market`, `onchain_stats`, `mempool_fees`, `eth_gas`, `funding_rate`, `open_interest`, `long_short_ratio`, `exchange_rate`, `sentiment_index`, and text / social types such as `news`, `reddit`, `hackernews`, `notice`. Each dict is self-describing via its `type` field; see `smtm/data/data_provider.py` for the contract and `UpbitNewsDataProvider` (`UPN`) / `UpbitMultiNewsDataProvider` (`UMN`) / `UpbitSocialDataProvider` (`USC`) / `UpbitFullContextDataProvider` (`UFC`) for working multi-type examples.
+`DataProvider.get_info()` may return a mixed list of typed dicts — numeric types such as `primary_candle`, `binance`, `price_snapshot`, `crypto_global`, `macro_market`, `onchain_stats`, `mempool_fees`, `eth_gas`, `funding_rate`, `open_interest`, `long_short_ratio`, `exchange_rate`, `sentiment_index`, `crowd_mentions`, and text / social types such as `news`, `reddit`, `hackernews`, `notice`. Each dict is self-describing via its `type` field; see `smtm/data/data_provider.py` for the contract and `UpbitNewsDataProvider` (`UPN`) / `UpbitMultiNewsDataProvider` (`UMN`) / `UpbitSocialDataProvider` (`USC`) / `UpbitFullContextDataProvider` (`UFC`) for working multi-type examples.
 
 ### Safety Guardrails
 
