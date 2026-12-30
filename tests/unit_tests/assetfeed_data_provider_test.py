@@ -1,4 +1,6 @@
+import time
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date, timedelta
 from unittest.mock import MagicMock, patch
 
@@ -61,6 +63,7 @@ class AssetFeedDataProviderTests(unittest.TestCase):
             {"date": DATES[2], "mentions": 150, "sentiment_index": 0},
         )
 
+    @patch.dict("os.environ", {"ASSETFEED_DAYS": "7"})
     @patch("requests.get", side_effect=fake_get())
     def test_get_info_asks_for_seven_days_with_bearer_key(self, mock_get):
         AssetFeedDataProvider("ETH").get_info()
@@ -101,6 +104,23 @@ class AssetFeedDataProviderTests(unittest.TestCase):
         clock.return_value = 1000.0 + 86400
         dp.get_info()
         self.assertEqual(mock_get.call_count, 4)
+
+    @patch("requests.get")
+    def test_concurrent_calls_refresh_the_cache_once(self, mock_get):
+        answer = fake_get()
+
+        def slow_get(*args, **kwargs):
+            time.sleep(0.05)
+            return answer(*args, **kwargs)
+
+        mock_get.side_effect = slow_get
+        dp = AssetFeedDataProvider("BTC")
+
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            results = list(pool.map(lambda _: dp.get_info(), range(4)))
+
+        self.assertEqual(mock_get.call_count, 2)
+        self.assertTrue(all(r == results[0] for r in results))
 
     @patch("smtm.data.assetfeed_data_provider.time.monotonic")
     @patch("requests.get")

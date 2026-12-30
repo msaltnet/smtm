@@ -1,4 +1,5 @@
 import os
+import threading
 import time
 
 import requests
@@ -53,6 +54,7 @@ class AssetFeedDataProvider(DataProvider):
         self._api_key = api_key or os.environ.get("ASSETFEED_API_KEY")
         self._items = []
         self._expires_at = None
+        self._lock = threading.Lock()
         try:
             self.days = max(1, int(os.environ.get("ASSETFEED_DAYS") or self.DAYS))
         except ValueError:
@@ -80,12 +82,14 @@ class AssetFeedDataProvider(DataProvider):
         if identifier is None or not self._api_key:
             return []
 
-        now = time.monotonic()
-        if self._expires_at is None or now >= self._expires_at:
-            self._items = self._load(identifier)
-            lifetime = self.CACHE_SECONDS if self._items else self.RETRY_SECONDS
-            self._expires_at = now + lifetime
-        return [dict(item) for item in self._items]
+        # 동시에 호출돼도 한 번만 갱신하도록 잠금 안에서 만료를 확인한다
+        with self._lock:
+            now = time.monotonic()
+            if self._expires_at is None or now >= self._expires_at:
+                self._items = self._load(identifier)
+                lifetime = self.CACHE_SECONDS if self._items else self.RETRY_SECONDS
+                self._expires_at = now + lifetime
+            return [dict(item) for item in self._items]
 
     def _load(self, identifier):
         mentions = self._fetch_series(identifier, "mentions")
